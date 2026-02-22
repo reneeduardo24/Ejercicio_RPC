@@ -1,25 +1,18 @@
 const path = require("path");
-const grpc = require("@grpc/grpc-js");
-const protoLoader = require("@grpc/proto-loader");
-
+const grpc = require("@grpc/grpc-js"); //importar gRPC para Node.js
+const protoLoader = require("@grpc/proto-loader"); //cargar el archivo .proto
 const PROTO_PATH = path.join(__dirname, "..", "proto", "cart.proto");
 
-const packageDef = protoLoader.loadSync(PROTO_PATH, {
-  keepCase: true,
-  longs: String,
-  enums: String,
-  defaults: true,
-  oneofs: true,
-});
+const packageDef = protoLoader.loadSync(PROTO_PATH, //carga .proto y genera definiciones de paquete
+  { 
+    keepCase: true, 
+    defaults: true // fuerza a usar valores por defecto para campos opcionales
+  }); 
 
-const cartProto = grpc.loadPackageDefinition(packageDef).cart;
+const cartProto = grpc.loadPackageDefinition(packageDef).cart; //convierte el archivo .proto en una API usable
 
-const client = new cartProto.CartService(
-  "localhost:50051",
-  grpc.credentials.createInsecure()
-);
+const client = new cartProto.CartService("localhost:50051", grpc.credentials.createInsecure()); //crea un cliente gRPC que se conecta al servidor en localhost
 
-// Caso válido (debe regresar OK + total)
 const request = {
   productos: [
     { clave: "A1", nombre: "Teclado", precio_unitario: 350.0, cantidad: 2 },
@@ -27,16 +20,7 @@ const request = {
   ],
 };
 
-// Para probar error, descomenta uno:
-// request.productos = []; // lista vacía
-// request.productos[0].precio_unitario = 0; // precio inválido
-// request.productos[0].cantidad = 0; // cantidad inválida
-
 client.CalculateTotal(request, (err, res) => {
-  if (err) {
-    console.error("Error RPC:", err.message);
-    return;
-  }
+  if (err) return console.error("Error RPC:", err.message);
   console.log("Respuesta del servidor:", res);
-  // res.ok, res.total, res.mensaje
 });
