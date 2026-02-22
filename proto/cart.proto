@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package cart;
+
+service CartService {
+  rpc CalculateTotal (CartRequest) returns (CartResponse);
+}
+
+message Product {
+  string clave = 1;
+  string nombre = 2;
+  double precio_unitario = 3;
+  int32 cantidad = 4;
+}
+
+message CartRequest {
+  repeated Product productos = 1;
+}
+
+message CartResponse {
+  bool ok = 1;
+  double total = 2;
+  string mensaje = 3;
+}
